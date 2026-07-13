@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictive Credit Risk Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="brand">
+      <span class="brand__mark">CR</span>
+      <div class="brand__text">
+        <span class="brand__title">Predictive Credit Risk Engine</span>
+        <span class="brand__subtitle">Applicant risk assessment terminal</span>
+      </div>
+    </div>
+    <div class="topbar__status" id="modelStatus">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Checking model&hellip;</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ APPLICATION FORM ============ -->
+  <section class="form-panel" aria-labelledby="formHeading">
+    <div class="form-panel__head">
+      <h1 id="formHeading">New Credit Application</h1>
+      <p class="form-panel__lede">
+        Enter the applicant's details below. Every field mirrors an attribute the
+        underlying model was trained on &mdash; nothing here is simplified or guessed.
+      </p>
+    </div>
+
+    <form id="riskForm" novalidate>
+
+      <!-- Section A -->
+      <fieldset class="section">
+        <legend><span class="section__letter">A</span>Applicant Identity</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="age">Age (years)</label>
+            <input type="number" id="age" name="age" min="18" max="90" step="1" value="35" required>
+          </div>
+          <div class="field">
+            <label for="personal_status_sex">Personal Status &amp; Sex</label>
+            <select id="personal_status_sex" name="personal_status_sex" required>
+              <option value="A93" selected>Male &mdash; single</option>
+              <option value="A91">Male &mdash; divorced / separated</option>
+              <option value="A94">Male &mdash; married / widowed</option>
+              <option value="A92">Female &mdash; divorced / separated / married</option>
+              <option value="A95">Female &mdash; single</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="num_dependents">Dependents Liable for Maintenance</label>
+            <input type="number" id="num_dependents" name="num_dependents" min="1" max="2" step="1" value="1" required>
+          </div>
+          <div class="field">
+            <label for="foreign_worker">Foreign Worker</label>
+            <select id="foreign_worker" name="foreign_worker" required>
+              <option value="A201" selected>Yes</option>
+              <option value="A202">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="telephone">Telephone Registered</label>
+            <select id="telephone" name="telephone" required>
+              <option value="A192" selected>Yes, under applicant's name</option>
+              <option value="A191">None</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Section B -->
+      <fieldset class="section">
+        <legend><span class="section__letter">B</span>Housing &amp; Property</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="housing">Housing Situation</label>
+            <select id="housing" name="housing" required>
+              <option value="A152" selected>Owns residence</option>
+              <option value="A151">Rents</option>
+              <option value="A153">Provided for free</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="property">Property Held</label>
+            <select id="property" name="property" required>
+              <option value="A121" selected>Real estate</option>
+              <option value="A122">Building society agreement / life insurance</option>
+              <option value="A123">Car or other property</option>
+              <option value="A124">No property on record</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="residence_since">Years at Present Residence</label>
+            <input type="number" id="residence_since" name="residence_since" min="1" max="4" step="1" value="2" required>
+          </div>
+          <div class="field">
+            <label for="other_installment_plans">Other Installment Plans</label>
+            <select id="other_installment_plans" name="other_installment_plans" required>
+              <option value="A143" selected>None</option>
+              <option value="A141">Bank</option>
+              <option value="A142">Stores</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Section C -->
+      <fieldset class="section">
+        <legend><span class="section__letter">C</span>Employment</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="job">Job Classification</label>
+            <select id="job" name="job" required>
+              <option value="A173" selected>Skilled employee / official</option>
+              <option value="A171">Unemployed / unskilled, non-resident</option>
+              <option value="A172">Unskilled, resident</option>
+              <option value="A174">Management / self-employed / highly qualified</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="employment_since">Present Employment Duration</label>
+            <select id="employment_since" name="employment_since" required>
+              <option value="A73" selected>1 to 4 years</option>
+              <option value="A71">Unemployed</option>
+              <option value="A72">Less than 1 year</option>
+              <option value="A74">4 to 7 years</option>
+              <option value="A75">7 years or more</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Section D -->
+      <fieldset class="section">
+        <legend><span class="section__letter">D</span>Banking Relationship</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="checking_account_status">Checking Account Status</label>
+            <select id="checking_account_status" name="checking_account_status" required>
+              <option value="A11" selected>Balance &lt; 0 DM</option>
+              <option value="A12">0 &ndash; 200 DM</option>
+              <option value="A13">200 DM or more</option>
+              <option value="A14">No checking account</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="savings_account">Savings Account / Bonds</label>
+            <select id="savings_account" name="savings_account" required>
+              <option value="A61" selected>Less than 100 DM</option>
+              <option value="A62">100 &ndash; 500 DM</option>
+              <option value="A63">500 &ndash; 1000 DM</option>
+              <option value="A64">1000 DM or more</option>
+              <option value="A65">Unknown / no savings account</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="existing_credits_count">Existing Credits at This Bank</label>
+            <input type="number" id="existing_credits_count" name="existing_credits_count" min="1" max="4" step="1" value="1" required>
+          </div>
+          <div class="field">
+            <label for="other_debtors">Other Debtors / Guarantors</label>
+            <select id="other_debtors" name="other_debtors" required>
+              <option value="A101" selected>None</option>
+              <option value="A102">Co-applicant</option>
+              <option value="A103">Guarantor</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Section E -->
+      <fieldset class="section">
+        <legend><span class="section__letter">E</span>Loan Request</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="purpose">Purpose of Loan</label>
+            <select id="purpose" name="purpose" required>
+              <option value="A43" selected>Radio / television</option>
+              <option value="A40">Car (new)</option>
+              <option value="A41">Car (used)</option>
+              <option value="A42">Furniture / equipment</option>
+              <option value="A44">Domestic appliances</option>
+              <option value="A45">Repairs</option>
+              <option value="A46">Education</option>
+              <option value="A48">Retraining</option>
+              <option value="A49">Business</option>
+              <option value="A410">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="credit_history">Credit History</label>
+            <select id="credit_history" name="credit_history" required>
+              <option value="A32" selected>Existing credits paid duly until now</option>
+              <option value="A30">No credits taken / all paid duly</option>
+              <option value="A31">All credits at this bank paid duly</option>
+              <option value="A33">Delay in paying off in the past</option>
+              <option value="A34">Critical account / other credits existing</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="credit_amount">Credit Amount (DM)</label>
+            <input type="number" id="credit_amount" name="credit_amount" min="250" max="20000" step="50" value="3500" required>
+          </div>
+          <div class="field">
+            <label for="duration_months">Loan Duration (months)</label>
+            <input type="number" id="duration_months" name="duration_months" min="4" max="72" step="1" value="24" required>
+          </div>
+          <div class="field">
+            <label for="installment_rate">Installment Rate (% of disposable income)</label>
+            <input type="number" id="installment_rate" name="installment_rate" min="1" max="4" step="1" value="3" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="form-error" id="formError" role="alert" hidden></p>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" id="submitBtn">
+          <span class="btn__label">Assess Credit Risk</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+        <button type="reset" class="btn btn--ghost" id="resetBtn">Reset Form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ RESULT PANEL ============ -->
+  <aside class="result-panel" id="resultPanel" aria-live="polite">
+    <div class="result-panel__inner">
+
+      <div class="result-empty" id="resultEmpty">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <circle cx="28" cy="28" r="26" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/>
+          <path d="M28 18v14M28 39v2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <p>Submit the application to generate a risk verdict.</p>
+      </div>
+
+      <div class="result-content" id="resultContent" hidden>
+        <span class="result-eyebrow">Verdict</span>
+        <h2 class="result-verdict" id="resultVerdict">&mdash;</h2>
+
+        <div class="gauge" id="gauge">
+          <svg viewBox="0 0 200 120" width="200" height="120">
+            <path class="gauge__track" d="M20 110 A 90 90 0 0 1 180 110" fill="none" stroke-width="14" stroke-linecap="round"/>
+            <path class="gauge__fill" id="gaugeFill" d="M20 110 A 90 90 0 0 1 180 110" fill="none" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+          <div class="gauge__readout">
+            <span class="gauge__value" id="gaugeValue">0%</span>
+            <span class="gauge__label">confidence</span>
+          </div>
+        </div>
+
+        <dl class="result-stats">
+          <div class="result-stats__row">
+            <dt>P(Good Risk)</dt>
+            <dd id="probGood">&mdash;</dd>
+          </div>
+          <div class="result-stats__row">
+            <dt>P(Bad Risk)</dt>
+            <dd id="probBad">&mdash;</dd>
+          </div>
+          <div class="result-stats__row">
+            <dt>Model</dt>
+            <dd id="modelUsed">&mdash;</dd>
+          </div>
+        </dl>
+
+        <p class="result-note" id="resultNote"></p>
+      </div>
+
+      <div class="result-error" id="resultErrorBox" hidden>
+        <p id="resultErrorText"></p>
+      </div>
+
+    </div>
+  </aside>
+
+</main>
+
+<footer class="pagefoot">
+  <p>Predictive Credit Risk Engine &middot; scores are produced by a locally saved model and never leave this server.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
