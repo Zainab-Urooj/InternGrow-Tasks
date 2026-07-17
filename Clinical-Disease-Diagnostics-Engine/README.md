@@ -174,15 +174,7 @@ print(result)
 
 ---
 
-## 📸 Screenshots
-
-_Add screenshots of the running dashboard here:_
-
-- `docs/screenshot_patient_info.png`
-- `docs/screenshot_prediction.png`
-- `docs/screenshot_model_performance.png`
-
----
+ 
 
 ## 🔭 Future Improvements
 
