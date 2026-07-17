@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+*.code-workspace
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated artifacts (keep folder structure via .gitkeep if desired,
+# but do not track regenerated model/plot binaries)
+# Uncomment the lines below if you don't want to commit generated outputs:
+# models/*.pkl
+# outputs/*.png
